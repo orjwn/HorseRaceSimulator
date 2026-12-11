@@ -1,66 +1,116 @@
-.table-view {
-    -fx-background-color: #FFFFFF;
+.app {
+    -fx-font-family: "Segoe UI";
+    -fx-font-size: 13px;
+    -fx-background-color: #f4f2e9;
 }
 
-.table-view .column-header-background {
-    -fx-background-color: rgba(255, 0, 0, 0.1);
+.masthead {
+    -fx-background-color: #122c25;
+    -fx-border-color: transparent transparent #c3a063 transparent;
+    -fx-border-width: 0 0 2 0;
+    -fx-padding: 12 24 14 24;
 }
 
-.table-view .column-header, .table-view .filler {
-    -fx-background-color: rgba(255, 0, 0, 0.1);
-    -fx-font-weight: bold;
-    -fx-text-fill: #FFFFFF;
-}
-
-.table-row-cell:odd {
-    -fx-background-color: #F5F5F5;
-}
-
-.table-row-cell:selected {
-    -fx-background-color: #FFD700;
-}
-
-.table-row-cell:selected .table-cell {
-    -fx-text-fill: #800000;
-}
-
-.table-row-cell:empty {
-    -fx-background-color: #FFFFFF;
-}
-
-.form_container{
-    -fx-background-color: #F5F5F5;
-}
-
-.form_container Text{
-    -fx-font-size: 1.2em;
-    -fx-fill: #800000;
+.app-title, .track-title, .card-title {
+    -fx-font-family: "Georgia";
     -fx-font-weight: bold;
 }
 
-.form_container ComboBox {
-    -fx-pref-height: 35;
-    -fx-font-size: 1.3em;
-    -fx-background-color: #FFFFFF;
-    -fx-effect: dropshadow(three-pass-box, #BEBEBE, 3, 0, 0, 3);
+.app-title {
+    -fx-font-size: 24px;
+    -fx-text-fill: #fff8e7;
 }
 
-.form_container TextField{
-    -fx-pref-height: 35;
-    -fx-background-color: #FFFFFF;
-    -fx-font-size: 1.3em;
-    -fx-effect: dropshadow(three-pass-box, #BEBEBE, 3, 0, 0, 3);
+.workspace, .workspace > .viewport {
+    -fx-background-color: #f4f2e9;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
 }
 
-.form_container Button{
-    -fx-background-color: linear-gradient(to right, #800000, #8B0000);
-    -fx-effect: dropshadow(three-pass-box, #BEBEBE, 3, 0, 0, 3);
-    -fx-pref-width: 100;
-    -fx-font-size: 1.5em;
-    -fx-font-family: "Calibri Light";
-    -fx-text-fill: #FFFFFF;
+.race-card {
+    -fx-background-color: #17372c;
+    -fx-background-radius: 12px;
+    -fx-effect: dropshadow(gaussian, #19312725, 12, 0, 0, 3);
 }
 
-.form_container Button:hover{
+.race-header { -fx-padding: 13 18 14 18; }
+
+.track-title {
+    -fx-font-size: 24px;
+    -fx-text-fill: #fff8e7;
+}
+
+.track-description { -fx-text-fill: #d6e3d4; }
+
+.race-status {
+    -fx-background-color: #e8cf91;
+    -fx-background-radius: 5px;
+    -fx-padding: 5 10 5 10;
+    -fx-text-fill: #272919;
+    -fx-font-weight: bold;
+    -fx-font-size: 11px;
+}
+
+.race-progress { -fx-padding: 0 0 4 0; }
+
+.race-progress > .track, .race-progress > .bar {
+    -fx-background-insets: 0;
+    -fx-background-radius: 0;
+    -fx-padding: 2;
+}
+
+.race-progress > .track { -fx-background-color: #3b5c4b; }
+.race-progress > .bar { -fx-background-color: #e8cf91; }
+
+.control-card {
+    -fx-background-color: #fffdf7;
+    -fx-background-radius: 10px;
+    -fx-border-color: #dcded2;
+    -fx-border-radius: 10px;
+    -fx-padding: 13 14 14 14;
+}
+
+.control-card .label { -fx-text-fill: #33493e; }
+
+.control-card .card-title {
+    -fx-font-size: 18px;
+    -fx-text-fill: #17372c;
+}
+
+.button, .text-field, .combo-box-base {
+    -fx-background-color: #fffdf7;
+    -fx-background-radius: 5px;
+    -fx-border-color: #bfcabe;
+    -fx-border-radius: 5px;
+    -fx-text-fill: #1c362b;
+    -fx-min-height: 31px;
+}
+
+.button {
+    -fx-padding: 5 13 5 13;
+    -fx-font-weight: bold;
     -fx-cursor: hand;
 }
+
+.button:hover { -fx-background-color: #e9eee5; }
+.button.primary-button { -fx-background-color: #245a42; -fx-text-fill: white; -fx-border-color: #245a42; }
+.button.primary-button:hover { -fx-background-color: #307653; }
+.button:focused, .text-field:focused, .combo-box-base:focused { -fx-border-color: #9a6a29; }
+
+.table-view {
+    -fx-background-color: #fffdf7;
+    -fx-background-insets: 0;
+    -fx-border-color: #dce3d6;
+    -fx-border-radius: 5px;
+    -fx-background-radius: 5px;
+    -fx-table-cell-border-color: transparent;
+    -fx-fixed-cell-size: 30px;
+}
+
+.table-view .column-header-background { -fx-background-color: #e8ede4; }
+.table-view .column-header, .table-view .filler { -fx-background-color: transparent; -fx-size: 29px; }
+.table-view .column-header .label { -fx-alignment: CENTER_LEFT; -fx-padding: 0 5 0 6; }
+.table-row-cell { -fx-background-color: #fffdf7; }
+.table-row-cell:odd:filled { -fx-background-color: #f4f6ee; }
+.table-row-cell:filled:selected { -fx-background-color: #d9e9d9; }
+.table-row-cell:filled:selected .table-cell, .table-cell { -fx-text-fill: #20392e; }

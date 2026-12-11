@@ -16,6 +16,8 @@ public class Main extends Application {
         Parent root = FXMLLoader.load(getClass().getResource("/com.example.simulation/fxml/simulation.fxml"));
         Scene scene = new Scene(root);
         primaryStage.setTitle("Horse Race Simulation");
+        primaryStage.setMinWidth(880);
+        primaryStage.setMinHeight(520);
         primaryStage.setScene(scene);
         primaryStage.show();
     }

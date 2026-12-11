@@ -10,22 +10,25 @@ import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.scene.canvas.Canvas;
-import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
-import javafx.scene.input.MouseEvent;
-import javafx.scene.layout.AnchorPane;
-import javafx.scene.paint.Color;
-import javafx.scene.paint.Paint;
-import javafx.scene.text.Font;
-import javafx.scene.text.Text;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.StackPane;
 
 import java.net.URL;
 import java.util.*;
 
 public class SimulationController implements Initializable {
+    private static final long RACE_STEP_NS = 1_000_000_000 / 60;
+
     @FXML
-    private Text txtShowWinner;
+    private Label raceDetail;
+    @FXML
+    private Label raceStatus;
+    @FXML
+    private ProgressBar raceProgress;
+    @FXML
+    private HBox raceControls;
     @FXML
     private Button btnSave;
     @FXML
@@ -53,14 +56,16 @@ public class SimulationController implements Initializable {
     @FXML
     private ComboBox<String> raceTrackLengthComboBox;
     @FXML
-    private AnchorPane anchorPane;
+    private StackPane trackPane;
     @FXML
     private Canvas canvas;
 
-    private AnimationTimer animationTimer;
+    private RaceTrackView trackView;
     private final Random random;
-    private boolean raceFinished;
     private Horse winner;
+    private double raceDistance;
+    private double animationSeconds;
+    private boolean raceRunning;
     private int selectedHorseIndex;
     private ObservableList<Horse> horses;
     private NotificationUtils notificationUtils;
@@ -74,7 +79,6 @@ public class SimulationController implements Initializable {
 
     @Override
     public void initialize(URL url, ResourceBundle resourceBundle) {
-        this.horseComboBox.setItems(FXCollections.observableArrayList(SimulationStorage.getHorses()));
         this.cbCoatColour.getItems().setAll(SimulationStorage.getCoatColours());
         this.raceTrackLengthComboBox.getItems().setAll(SimulationStorage.getRaceDistance());
 
@@ -82,14 +86,14 @@ public class SimulationController implements Initializable {
 
         showHorses();
 
-        this.canvas = new Canvas(604, 291);
-        anchorPane.getChildren().add(canvas);
-        AnchorPane.setLeftAnchor(canvas, 439.0);
-        AnchorPane.setTopAnchor(canvas, 619.0);
-
-        this.raceFinished = false;
-        horseComboBox.setItems(FXCollections.observableArrayList(SimulationStorage.getHorses()));
+        horseDataTable.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
+        horseDataTable.getSelectionModel().selectedItemProperty()
+                .addListener((observable, previousHorse, horse) -> showSelectedHorse(horse));
+        trackView = new RaceTrackView(canvas);
+        canvas.widthProperty().bind(trackPane.widthProperty());
+        canvas.widthProperty().addListener(observable -> drawTrack());
         updateHorseComboBox();
+        resetTrack();
     }
 
     private void showHorses() {
@@ -101,11 +105,10 @@ public class SimulationController implements Initializable {
         colWinningOdds.setCellValueFactory(new PropertyValueFactory<>("winningOdds"));
     }
 
-    @FXML
-    private void getData(MouseEvent event) {
-        Horse horse = horseDataTable.getSelectionModel().getSelectedItem();
+    private void showSelectedHorse(Horse horse) {
         if (horse == null) {
-            notificationUtils.showNotification("No Horse Selected", "Please select a horse to update.");
+            selectedHorseIndex = -1;
+            btnSave.setDisable(false);
             return;
         }
         selectedHorseIndex = horses.indexOf(horse);
@@ -119,14 +122,15 @@ public class SimulationController implements Initializable {
     private void clearFields(ActionEvent event) {
         tName.clear();
         tBreed.clear();
-        txtShowWinner.setText("Final Result");
-        cbCoatColour.getSelectionModel().clearSelection();
+        horseDataTable.getSelectionModel().clearSelection();
+        cbCoatColour.setValue(null);
         btnSave.setDisable(false);
         showHorses();
-        horseComboBox.getSelectionModel().clearSelection();
+        horseComboBox.setValue(null);
         betAmountField.clear();
-        raceTrackLengthComboBox.getSelectionModel().clearSelection();
+        raceTrackLengthComboBox.setValue(null);
         selectedHorseIndex = -1;
+        resetTrack();
     }
 
     @FXML
@@ -201,6 +205,9 @@ public class SimulationController implements Initializable {
 
     @FXML
     private void startRace() {
+        if (raceRunning) {
+            return;
+        }
         Horse selectedHorse = horseComboBox.getValue();
         String betAmountText = betAmountField.getText();
         String raceTrackLengthString = raceTrackLengthComboBox.getValue();
@@ -218,87 +225,110 @@ public class SimulationController implements Initializable {
             return;
         }
 
-        notificationUtils.showNotification("Bet Placed", "You have placed a bet on " + selectedHorse.getName() + " for $" + betAmount);
-
-        for (Horse horse : horses) {
-            horse.setDistanceTravelled(0.0);
-            horse.setHasFallen(false);
-        }
-        raceFinished = false;
-        winner = null;
-
-        startAnimation();
+        resetTrack();
+        raceDistance = Double.parseDouble(raceTrackLengthString);
+        raceRunning = true;
+        raceControls.setDisable(true);
+        raceStatus.setText("LIVE");
+        String betSummary = String.format(Locale.US, "Distance %s  ·  $%.2f on %s",
+                raceTrackLengthString, betAmount, selectedHorse.getName());
+        raceDetail.setText(betSummary);
+        startAnimation(betSummary);
     }
 
-    private void startAnimation() {
-        animationTimer = new AnimationTimer() {
+    private void startAnimation(String betSummary) {
+        new AnimationTimer() {
+            private long previousFrame;
+            private long pendingTime;
+            private Horse currentLeader;
+
             @Override
             public void handle(long now) {
-                if (!raceFinished) {
-                    updateHorsePositions();
-                    drawHorses();
-                } else {
-                    winner.incrementTotalRaceWon();
-                    for (Horse horse : horses) {
-                        horse.updateWinningOdds();
-                    }
-                    horses.setAll(SimulationStorage.getHorses());
-                    animationTimer.stop();
-                    showWinnerNotification(winner.getName());
+                if (previousFrame == 0) {
+                    previousFrame = now;
                 }
+                long elapsed = Math.min(now - previousFrame, 100_000_000);
+                previousFrame = now;
+                pendingTime += elapsed;
+                animationSeconds += elapsed / 1_000_000_000.0;
+                while (pendingTime >= RACE_STEP_NS && winner == null) {
+                    updateHorsePositions();
+                    pendingTime -= RACE_STEP_NS;
+                }
+
+                if (winner == null) {
+                    Horse leader = Collections.max(horses, Comparator.comparingDouble(Horse::getDistanceTravelled));
+                    raceProgress.setProgress(leader.getDistanceTravelled() / raceDistance);
+                    if (leader != currentLeader) {
+                        raceDetail.setText("Leader: " + leader.getName() + "  ·  " + betSummary);
+                        currentLeader = leader;
+                    }
+                } else {
+                    stop();
+                    finishRace();
+                }
+                drawTrack();
             }
-        };
-        animationTimer.start();
+        }.start();
     }
 
     private void updateHorsePositions() {
         int fallenCount = (int) horses.stream().filter(Horse::isHasFallen).count();
         int maxFallen = horses.size() / 2;
-        double midDistance = canvas.getWidth() / 2;
+        double midDistance = raceDistance / 2;
 
         for (Horse horse : horses) {
-            if (!raceFinished) {
-                if ((Math.random() * 5) < (horse.getHorseConfidence() * 5)) {
-                    horse.moveForward(random.nextDouble());
-                }
-                if (horse.getDistanceTravelled() >= canvas.getWidth() && !raceFinished) {
-                    raceFinished = true;
-                    winner = horse;
-                } else if (horse.getDistanceTravelled() >= midDistance && fallenCount < maxFallen
-                        && !horses.get(0).getName().equalsIgnoreCase(horse.getName())) {
-                    if (Math.random() < (0.1 * horse.getHorseConfidence())) {
-                        horse.setHasFallen(true);
-                        fallenCount++;
-                    }
-                }
+            if (horse.isHasFallen()) {
+                continue;
+            }
+            if (random.nextDouble() < horse.getHorseConfidence()) {
+                horse.moveForward(random.nextDouble());
+            }
+            if (horse.getDistanceTravelled() >= raceDistance) {
+                winner = horse;
+                return;
+            }
+            if (horse.getDistanceTravelled() >= midDistance && fallenCount < maxFallen
+                    && !horses.getFirst().getName().equalsIgnoreCase(horse.getName())
+                    && random.nextDouble() < 0.1 * horse.getHorseConfidence()) {
+                horse.setHasFallen(true);
+                fallenCount++;
             }
         }
     }
 
-    private void showWinnerNotification(String winnerName) {
-        txtShowWinner.setText("And the winner is " + winnerName);
+    private void finishRace() {
+        winner.incrementTotalRaceWon();
+        horses.forEach(Horse::updateWinningOdds);
+        horseDataTable.refresh();
+        raceRunning = false;
+        raceControls.setDisable(false);
+        raceProgress.setProgress(1);
+        raceStatus.setText("FINISHED");
+        raceDetail.setText(winner.getName() + " wins the race.");
     }
 
-    private void drawHorses() {
-        GraphicsContext gc = canvas.getGraphicsContext2D();
-        gc.clearRect(0, 0, canvas.getWidth(), canvas.getHeight());
-
-        double horseHeight = canvas.getHeight() / horses.size();
-        double horseWidth = 50;
-
-        for (int i = 0; i < horses.size(); i++) {
-            Horse horse = horses.get(i);
-            gc.setFill(Paint.valueOf(horse.getCoatColour()));
-            double horseX = Math.min(horse.getDistanceTravelled(), canvas.getWidth() - horseWidth);
-            gc.fillRect(horseX, i * horseHeight, horseWidth, horseHeight - 5);
-            gc.setFill(Color.BLACK);
-            gc.setFont(new Font(16));
-            gc.fillText(horse.getName(), horseX - 100, (i * horseHeight) + 15);
+    private void resetTrack() {
+        for (Horse horse : horses) {
+            horse.setDistanceTravelled(0);
+            horse.setHasFallen(false);
         }
+        raceDistance = 1;
+        animationSeconds = 0;
+        winner = null;
+        raceProgress.setProgress(0);
+        raceStatus.setText("READY");
+        raceDetail.setText(horses.isEmpty() ? "Create a horse to build the race field."
+                : "Place a bet and start the race.");
+        double trackHeight = RaceTrackView.heightFor(horses.size());
+        trackPane.setPrefHeight(trackHeight);
+        trackPane.setMinHeight(trackHeight);
+        canvas.setHeight(trackHeight);
+        drawTrack();
+    }
 
-        if (raceFinished) {
-            showWinnerNotification(winner.getName());
-        }
+    private void drawTrack() {
+        trackView.draw(horses, raceDistance, animationSeconds, raceRunning, winner);
     }
 
 }

@@ -1,115 +1,83 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import javafx.geometry.Insets?>
 <?import javafx.scene.canvas.Canvas?>
-<?import javafx.scene.control.Button?>
-<?import javafx.scene.control.ComboBox?>
-<?import javafx.scene.control.Separator?>
-<?import javafx.scene.control.TableColumn?>
-<?import javafx.scene.control.TableView?>
-<?import javafx.scene.control.TextField?>
-<?import javafx.scene.layout.AnchorPane?>
-<?import javafx.scene.text.Font?>
-<?import javafx.scene.text.Text?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
 
-<AnchorPane fx:id="anchorPane" prefHeight="934.0" prefWidth="1227.0" styleClass="form_container" stylesheets="@../css/styles.css" xmlns="http://javafx.com/javafx/19" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.simulation.controllers.SimulationController">
-    <children>
-        <TableView fx:id="horseDataTable" layoutX="310.0" layoutY="67.0" onMouseClicked="#getData" prefHeight="291.0" prefWidth="603.0" AnchorPane.topAnchor="67.0">
-            <columns>
-                <TableColumn fx:id="colName" prefWidth="135.0" text="Name" />
-                <TableColumn fx:id="colBreed" prefWidth="125.0" text="Horse Breed" />
-                <TableColumn fx:id="colCoatColour" prefWidth="100.0" text="Coat Colour" />
-                <TableColumn fx:id="colTotalRaceWon" prefWidth="120.0" text="Total Race Won" />
-            <TableColumn fx:id="colWinningOdds" prefWidth="120.0" text="Winning Odds" />
-            </columns>
-        </TableView>
-        <Button fx:id="btnStart" layoutX="1093.0" layoutY="388.0" mnemonicParsing="false" onAction="#startRace" prefHeight="34.0" prefWidth="110.0" text="Start Race" />
-        <TextField fx:id="betAmountField" layoutX="956.0" layoutY="126.0" prefWidth="237.0" promptText="Enter Bet Amount" />
-        <ComboBox fx:id="horseComboBox" layoutX="956.0" layoutY="212.0" prefWidth="237.0" promptText="Select A Horse To Bet" />
-        <Text layoutX="957.0" layoutY="120.0" strokeType="OUTSIDE" strokeWidth="0.0" text="Bet Money" />
-        <Text layoutX="962.0" layoutY="290.0" strokeType="OUTSIDE" strokeWidth="0.0" text="Race Distance" />
-        <Text layoutX="958.0" layoutY="200.0" strokeType="OUTSIDE" strokeWidth="0.0" text="Bet On" />
-        <ComboBox fx:id="raceTrackLengthComboBox" layoutX="956.0" layoutY="306.0" prefWidth="237.0" promptText="Select Race Distance" />
-        <Canvas fx:id="canvas" height="417.0" layoutX="-1.0" layoutY="515.0" styleClass="canvas-background" width="1227.0" />
-          <Text layoutX="31.0" layoutY="290.0" strokeType="OUTSIDE" strokeWidth="0.0" text="Coat Colour" />
-          <Text layoutX="29.0" layoutY="200.0" strokeType="OUTSIDE" strokeWidth="0.0" text="Horse Breed" />
-          <TextField fx:id="tName" layoutX="24.0" layoutY="126.0" prefWidth="247.0" promptText="Enter Horse Name" />
-          <Text layoutX="29.0" layoutY="120.0" strokeType="OUTSIDE" strokeWidth="0.0" text="Horse Name">
-              <font>
-                  <Font name="System Bold" size="12.0" />
-              </font>
-      </Text>
-      <ComboBox fx:id="cbCoatColour" layoutX="24.0" layoutY="306.0" prefHeight="37.0" prefWidth="247.0" promptText="Select Coat Colour" styleClass="form_container" />
-      <TextField fx:id="tBreed" layoutX="24.0" layoutY="212.0" prefWidth="247.0" promptText="Enter Horse Breed" />
-      <Text layoutX="323.0" layoutY="690.0" strokeType="OUTSIDE" strokeWidth="0.0" text="Race Lanes" wrappingWidth="116.76406860351562">
-         <font>
-            <Font name="System Bold" size="12.0" />
-         </font>
-      </Text>
-      <Separator layoutX="411.0" layoutY="515.0" orientation="VERTICAL" prefHeight="417.0" prefWidth="31.0" />
-      <Separator layoutX="416.0" layoutY="515.0" orientation="VERTICAL" prefHeight="417.0" prefWidth="21.0" />
-      <Separator layoutX="412.0" layoutY="515.0" orientation="VERTICAL" prefHeight="417.0" prefWidth="14.0" />
-      <Separator layoutY="517.0" prefHeight="0.0" prefWidth="1227.0" />
-      <Text layoutX="323.0" layoutY="542.0" strokeType="OUTSIDE" strokeWidth="0.0" text="Race Lanes" wrappingWidth="116.76406860351562">
-         <font>
-            <Font name="System Bold" size="12.0" />
-         </font>
-      </Text>
-      <Text layoutX="323.0" layoutY="616.0" strokeType="OUTSIDE" strokeWidth="0.0" text="Race Lanes" wrappingWidth="116.76406860351562">
-         <font>
-            <Font name="System Bold" size="12.0" />
-         </font>
-      </Text>
-      <Text layoutX="323.0" layoutY="765.0" strokeType="OUTSIDE" strokeWidth="0.0" text="Race Lanes" wrappingWidth="116.76406860351562">
-         <font>
-            <Font name="System Bold" size="12.0" />
-         </font>
-      </Text>
-      <Text layoutX="323.0" layoutY="843.0" strokeType="OUTSIDE" strokeWidth="0.0" text="Race Lanes" wrappingWidth="116.76406860351562">
-         <font>
-            <Font name="System Bold" size="12.0" />
-         </font>
-      </Text>
-      <Text layoutX="323.0" layoutY="916.0" strokeType="OUTSIDE" strokeWidth="0.0" text="Race Lanes" wrappingWidth="116.76406860351562">
-         <font>
-            <Font name="System Bold" size="12.0" />
-         </font>
-      </Text>
-          <Button fx:id="btnClear" layoutX="620.0" layoutY="389.0" mnemonicParsing="false" onAction="#clearFields" text="Refresh" />
-          <Button fx:id="btnDelete" layoutX="483.0" layoutY="388.0" mnemonicParsing="false" onAction="#deleteHorse" prefHeight="35.0" text="Remove" />
-          <Button fx:id="btnUpdate" layoutX="157.0" layoutY="388.0" mnemonicParsing="false" onAction="#updateHorse" text="Edit" />
-          <Button fx:id="btnSave" layoutX="21.0" layoutY="388.0" mnemonicParsing="false" onAction="#createHorse" text="Create" />
-      <Separator layoutX="1053.0" layoutY="515.0" orientation="VERTICAL" prefHeight="417.0" prefWidth="6.0" />
-      <Separator layoutX="1042.0" layoutY="515.0" orientation="VERTICAL" prefHeight="417.0" prefWidth="14.0" />
-      <Text layoutX="1067.0" layoutY="616.0" strokeType="OUTSIDE" strokeWidth="0.0" text="End Line" wrappingWidth="116.76406860351562">
-         <font>
-            <Font name="System Bold" size="12.0" />
-         </font>
-      </Text>
-      <Text layoutX="1067.0" layoutY="553.0" strokeType="OUTSIDE" strokeWidth="0.0" text="End Line" wrappingWidth="116.76406860351562">
-         <font>
-            <Font name="System Bold" size="12.0" />
-         </font>
-      </Text>
-      <Text layoutX="1067.0" layoutY="690.0" strokeType="OUTSIDE" strokeWidth="0.0" text="End Line" wrappingWidth="116.76406860351562">
-         <font>
-            <Font name="System Bold" size="12.0" />
-         </font>
-      </Text>
-      <Text layoutX="1067.0" layoutY="765.0" strokeType="OUTSIDE" strokeWidth="0.0" text="End Line" wrappingWidth="116.76406860351562">
-         <font>
-            <Font name="System Bold" size="12.0" />
-         </font>
-      </Text>
-      <Text layoutX="1067.0" layoutY="843.0" strokeType="OUTSIDE" strokeWidth="0.0" text="End Line" wrappingWidth="116.76406860351562">
-         <font>
-            <Font name="System Bold" size="12.0" />
-         </font>
-      </Text>
-      <Text layoutX="1067.0" layoutY="916.0" strokeType="OUTSIDE" strokeWidth="0.0" text="End Line" wrappingWidth="116.76406860351562">
-         <font>
-            <Font name="System Bold" size="12.0" />
-         </font>
-      </Text>
-      <Text fx:id="txtShowWinner" layoutX="670.0" layoutY="551.0" strokeType="OUTSIDE" strokeWidth="0.0" text="Final Result" />
-    </children>
-</AnchorPane>
+<BorderPane prefWidth="1180" prefHeight="800" styleClass="app" stylesheets="@../css/styles.css"
+            xmlns="http://javafx.com/javafx/22" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.example.simulation.controllers.SimulationController">
+    <top>
+        <HBox alignment="CENTER_LEFT" styleClass="masthead">
+            <Label text="Horse Race Simulation" styleClass="app-title" />
+        </HBox>
+    </top>
+    <center>
+        <ScrollPane fitToWidth="true" hbarPolicy="NEVER" styleClass="workspace">
+            <VBox spacing="16">
+                <padding><Insets top="18" right="24" bottom="24" left="24" /></padding>
+                <VBox styleClass="race-card">
+                    <HBox alignment="CENTER_LEFT" spacing="16" styleClass="race-header">
+                        <VBox spacing="3" HBox.hgrow="ALWAYS">
+                            <Label text="The Track" styleClass="track-title" />
+                            <Label fx:id="raceDetail" text="Place a bet and start the race." styleClass="track-description"
+                                   wrapText="true" minHeight="-Infinity" />
+                        </VBox>
+                        <Label fx:id="raceStatus" text="READY" styleClass="race-status" />
+                    </HBox>
+                    <StackPane fx:id="trackPane" styleClass="track-surface">
+                        <Canvas fx:id="canvas" width="1120" height="290" managed="false" />
+                    </StackPane>
+                    <ProgressBar fx:id="raceProgress" progress="0" maxWidth="Infinity" styleClass="race-progress"
+                                 accessibleText="Race leader progress" />
+                </VBox>
+                <HBox fx:id="raceControls" spacing="14" alignment="TOP_LEFT">
+                    <VBox spacing="8" styleClass="control-card" prefWidth="244" minWidth="208">
+                        <Label text="Manage horse" styleClass="card-title" />
+                        <Label text="Name" />
+                        <TextField fx:id="tName" promptText="Horse name" accessibleText="Horse name" />
+                        <Label text="Breed" />
+                        <TextField fx:id="tBreed" promptText="Horse breed" accessibleText="Horse breed" />
+                        <Label text="Coat colour" />
+                        <ComboBox fx:id="cbCoatColour" promptText="Select colour" maxWidth="Infinity"
+                                  accessibleText="Coat colour" />
+                        <HBox spacing="8">
+                            <Button fx:id="btnSave" onAction="#createHorse" text="Create" styleClass="primary-button" />
+                            <Button onAction="#updateHorse" text="Edit" />
+                        </HBox>
+                    </VBox>
+                    <VBox spacing="10" styleClass="control-card" HBox.hgrow="ALWAYS" minWidth="338">
+                        <Label text="Race field" styleClass="card-title" />
+                        <TableView fx:id="horseDataTable" prefHeight="165" minHeight="130">
+                            <columns>
+                                <TableColumn fx:id="colName" prefWidth="140" text="Horse" />
+                                <TableColumn fx:id="colBreed" prefWidth="106" text="Breed" />
+                                <TableColumn fx:id="colCoatColour" prefWidth="76" text="Coat" />
+                                <TableColumn fx:id="colTotalRaceWon" prefWidth="52" text="Wins" />
+                                <TableColumn fx:id="colWinningOdds" prefWidth="62" text="Odds" />
+                            </columns>
+                        </TableView>
+                        <HBox spacing="8">
+                            <Button onAction="#deleteHorse" text="Remove" />
+                            <Button onAction="#clearFields" text="Clear fields" />
+                        </HBox>
+                    </VBox>
+                    <VBox spacing="8" styleClass="control-card" prefWidth="252" minWidth="216">
+                        <Label text="Race setup" styleClass="card-title" />
+                        <Label text="Bet on" />
+                        <ComboBox fx:id="horseComboBox" promptText="Select horse" maxWidth="Infinity"
+                                  accessibleText="Horse to bet on" />
+                        <Label text="Bet amount" />
+                        <TextField fx:id="betAmountField" promptText="Amount in $" accessibleText="Bet amount" />
+                        <Label text="Race distance" />
+                        <ComboBox fx:id="raceTrackLengthComboBox" promptText="Select distance" maxWidth="Infinity"
+                                  accessibleText="Race distance" />
+                        <Button onAction="#startRace" text="Start race" maxWidth="Infinity"
+                                styleClass="primary-button" />
+                    </VBox>
+                </HBox>
+            </VBox>
+        </ScrollPane>
+    </center>
+</BorderPane>
