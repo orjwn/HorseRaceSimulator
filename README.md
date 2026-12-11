@@ -1,31 +1,33 @@
-# HorseRaceSimulation
+# Horse Race Simulator
 
-Written by: orjuwan
+Race horses in a Java console simulation or on an animated JavaFX track. Written by orjuwan.
 
-## Part 1
+## Part 2 · JavaFX simulator
 
-### Description
-Each of the Horse and Race classes contains a separate main method designed for self-testing.
+![Three horses and jockeys racing toward the chequered finish line, with the live leader and race progress displayed](docs/images/race-in-progress.png)
 
-### Requirements
-JDK or any IDE capable of running Java v22.
+The JavaFX app shows the live leader, marks fallen horses, and highlights the winner. You can create and edit horses, view their wins and odds, choose a race distance, and place a simulated bet.
 
-### Usage Instructions
-Execute Main.java  to run tests for the horse class, which will display a series of outcomes for each test case.
+### Run the JavaFX app
 
-The Race class relies on the TimeUnit, Math, and ArrayList libraries from java.util and java.lang. To test this class, execute its main method directly if no context variables are set. If context variables are present, utilize the startRace method on your Race object instead!
+Install JDK 22 and set `JAVA_HOME` to its installation directory. The included Maven wrapper downloads Maven and the project dependencies on the first run.
 
----
+From the repository root, run these commands in Windows PowerShell.
 
-## Part 2
+```powershell
+cd Part2
+.\mvnw.cmd javafx:run
+```
 
-### Description
-This is an expanded GUI version of Part1/Race.java, featuring additional functionalities like horse analysis and a betting system. It also offers a visually attractive and user-friendly interface.
+On macOS or Linux, run these commands.
 
-### Requirements
-IntelliJ or any other IDE compatible with running Java Projects, minimum version 22 required.
+```sh
+cd Part2
+sh ./mvnw javafx:run
+```
 
-### Usage Instructions
-To initiate the GUI project in Part 2, go to src - main- com.example.simulation- main
+In the app, choose a horse in **Bet on**, enter a simulated bet amount, select a distance, and click **Start race**.
 
-Simply execute the main method, RunSimulation.main(args), which operates by initiating the launch method.
+## Part 1 · Console simulator
+
+Open `Part1` in your Java IDE and run [`Part1/src/Main.java`](Part1/src/Main.java). It starts a four-horse race in the terminal.
